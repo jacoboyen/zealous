@@ -1,6 +1,6 @@
 # Zealous Race Software
 
-A browser-based race manager for cyclocross and gravel events, built for Zealous Racing × Iowa Bike Co.
+A browser-based race manager for cyclocross events, built for Zealous Racing × Iowa Bike Co.
 It runs entirely in the browser: no server, no accounts, no data sent anywhere. Race data lives in a JSON
 **race file** on your computer.
 
@@ -19,8 +19,8 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 | **Kiosk** | Full-screen results display that rotates through races, with a podium. |
 
 ### Event rules built in
-- **Cyclocross:** a rider keeps one bib for every race that day, and no two riders share the last two digits that day (limit of 100 unique riders per day).
-- **Gravel:** each bib number is used once per time slot. When riders share the last two digits, results entry asks which rider.
+- **Bibs:** a rider keeps one bib for every race that day, and no two riders share the last two digits that day (limit of 100 unique riders per day).
+- **Results entry:** if two entries still share the last two digits (for example, one rider in two races in the same time slot), the app asks which one finished.
 - **Call-up order:** riders with CrossResults points (lower is better), then unranked riders by registration time, then day-of riders.
 
 ### Results keys
@@ -92,7 +92,7 @@ The site is published with GitHub Pages from the repository root; `CNAME` sets t
 }
 ```
 
-Files are treated as untrusted when opened: every field is checked and normalised, and files that aren't valid race files are refused.
+Files are treated as untrusted when opened: every field is checked and normalised, and files that aren't valid race files are refused. Race files from older gravel events open with cyclocross rules, and the app warns about riders who share bib endings.
 
 ## Security and privacy
 - Nothing leaves the browser: the Content Security Policy blocks network requests, external scripts and inline script.

@@ -20,22 +20,24 @@ const hasEvent=()=>!!(S.type||S.all.length);
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 const dataStr=()=>JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,S[k]===undefined?null:S[k]])));
 const wrap=d=>JSON.stringify({app:'zealous-race',version:1,savedAt:new Date().toISOString(),data:JSON.parse(d)},null,1);
-const evName=()=>F.name?F.name.replace(/\.json$/i,''):(S.type||'Untitled')+' event';
-const suggest=()=>(S.type||'Race')+'-race-'+new Date().toISOString().slice(0,10)+'.json';
+const evName=()=>F.name?F.name.replace(/\.json$/i,''):'Cyclocross event';
+const suggest=()=>'Cyclocross-race-'+new Date().toISOString().slice(0,10)+'.json';
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<10?'just now':s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
 
 // ---------- reading and checking a race file ----------
-function unpack(text){let o;try{o=JSON.parse(text)}catch(e){throw new Error('This file isn\'t valid JSON, so it can\'t be opened as a race file.')}
+// Gravel support was removed: files from gravel events open as cyclocross. fromGravel lets the caller warn about bib conflicts.
+let fromGravel=false;
+function unpack(text){let o;fromGravel=false;try{o=JSON.parse(text)}catch(e){throw new Error('This file isn\'t valid JSON, so it can\'t be opened as a race file.')}
 if(!o||typeof o!='object'||o.app!=='zealous-race'||!o.data||typeof o.data!='object')throw new Error('This isn\'t a Zealous race file.');
 if(+o.version>1)throw new Error('This race file was made by a newer version of the app.');
-const d=o.data,A=Array.isArray,str=v=>v==null?'':String(v),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+const d=o.data;fromGravel=d.type==='Gravel';const A=Array.isArray,str=v=>v==null?'':String(v),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 if(!A(d.all)||!A(d.allSlots))throw new Error('This race file is missing its riders or schedule.');
 const all=d.all.filter(r=>r&&typeof r=='object').map(r=>({id:+r.id,name:str(r.name).trim(),...(r.first!=null||r.last!=null?{first:str(r.first).trim(),last:str(r.last).trim()}:{}),cat:str(r.cat),day:str(r.day),team:str(r.team),lic:str(r.lic),ecn:str(r.ecn),ecp:str(r.ecp),pts:Number.isFinite(+r.pts)?+r.pts:0,reg:str(r.reg),dayof:r.dayof?1:0,bib:int(r.bib,0,9999)?r.bib:null,place:int(r.place,1,99999)?r.place:['DNF','DQ','DNS','DNP'].includes(r.place)?r.place:''}));
 const allSlots=d.allSlots.filter(s=>s&&typeof s=='object').map(s=>({id:+s.id,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)?s.time:'09:00',day:str(s.day),cats:A(s.cats)?s.cats.map(str):[]}));
 const ids=[...all.map(r=>r.id),...allSlots.map(s=>s.id)];
 if(ids.some(i=>!Number.isInteger(i)||i<0)||new Set(ids).size!=ids.length||all.some(r=>!r.name))throw new Error('This race file is damaged: some riders or time slots are missing an ID or name.');
 const pool=A(d.pool)?[...new Set(d.pool.filter(n=>int(n,0,9999)))].sort((a,b)=>a-b):[];
-return {eid:str(d.eid)||newId(),type:d.type==='Gravel'||d.type==='Cyclocross'?d.type:null,all,allSlots,off:A(d.off)?d.off.map(str):[],seeded:A(d.seeded)?d.seeded.map(str):[],
+return {eid:str(d.eid)||newId(),type:d.type==='Gravel'||d.type==='Cyclocross'||all.length?'Cyclocross':null,all,allSlots,off:A(d.off)?d.off.map(str):[],seeded:A(d.seeded)?d.seeded.map(str):[],
 id:Math.max(Number.isInteger(d.id)?d.id:1,1+Math.max(0,...ids)),pool:pool.length?pool:null,inv:pool.length?str(d.inv):'',hist:A(d.hist)?d.hist.filter(i=>Number.isInteger(i)):[],sec:int(d.sec,3,3600)?d.sec:undefined,
 cuBy:obj(d.cuBy,v=>v==='pts'||v==='cat'?v:undefined),
 dates:obj(d.dates,v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined),
@@ -44,6 +46,9 @@ exp:d.exp&&typeof d.exp=='object'?{disc:d.exp.disc==null?null:lim(d.exp.disc),ca
 // Object.fromEntries defines own properties, so a key such as "__proto__" can't change the prototype.
 function obj(o,f,allow){if(!o||typeof o!='object'||Array.isArray(o))return {};return Object.fromEntries(Object.entries(o).filter(([k])=>!allow||allow.includes(k)).map(([k,v])=>[String(k).slice(0,200),f(v)]).filter(([,v])=>v!==undefined))}
 const lim=v=>String(v).slice(0,60);
+// Riders who share the last two digits of their bib with another rider on the same day (allowed in gravel, not in cyclocross).
+function endingClashes(){const g={};S.all.forEach(r=>{if(r.bib==null)return;const k=(r.day||'')+'|'+em(r.bib);(g[k]=g[k]||new Set()).add(pd(r))});return Object.values(g).filter(s=>s.size>1).reduce((n,s)=>n+s.size,0)}
+const gravelNote=()=>{if(!fromGravel)return '';const n=endingClashes();return ' This was a gravel event; it now uses cyclocross rules.'+(n?' '+n+' riders share bib endings with another rider on the same day: check the Bibs tab.':'')};
 function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,te:null,terr:null,xp:false});F.last=dataStr()}
 function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import'}
 
@@ -71,7 +76,7 @@ async function loadFrom(h,ask){let d;try{if(ask&&!await canWrite(h,true)){paint(
 catch(e){paint();return msg('er',(e&&e.name=='NotFoundError'?h.name+' was moved or deleted.':e&&e.message||String(e)))}
 detach();apply(d);S.tab='Open/Import';await attach(h,{writeNow:false});
 if(!await canWrite(h,true))F.state='perm';
-msg('ok','Opened '+h.name+': '+S.all.length+' entries'+(S.type?', '+S.type:'')+'.'+(F.state=='perm'?' Click "Allow saving" so changes are saved to this file.':' Changes save to this file automatically.'))}
+msg('ok','Opened '+h.name+': '+S.all.length+' entries.'+gravelNote()+(F.state=='perm'?' Click "Allow saving" so changes are saved to this file.':' Changes save to this file automatically.'))}
 async function allowSave(){if(!F.h)return;if(await canWrite(F.h,true)){F.state='saved';await write();msg('ok','Saving to '+F.name+' again.')}else msg('er','The browser didn\'t allow saving to '+F.name+'.')}
 // The handle itself is only read from IndexedDB when the user asks to reopen it (Chromium can crash reading file handles back
 // in incognito windows, so the page never does it on load). Startup only reads the file name.
@@ -94,7 +99,7 @@ function openPicked(el){const f=el.files&&el.files[0];if(!f)return;const rd=new 
 rd.onload=()=>{let d;try{d=unpack(String(rd.result))}catch(e){return msg('er',e.message)}
 if(hasEvent()&&(MS.changes||!MS.at)&&!confirm('Open '+f.name+'? '+unsavedNote()))return;
 detach();apply(d);S.tab='Open/Import';manualReset(f.name);MS.at=Date.now();keepStorage();queueBackupNow();
-msg('ok','Opened '+f.name+': '+S.all.length+' entries'+(S.type?', '+S.type:'')+'. Use "Download race file" to save your changes.')};
+msg('ok','Opened '+f.name+': '+S.all.length+' entries.'+gravelNote()+' Use "Download race file" to save your changes.')};
 rd.onerror=()=>msg('er','Couldn\'t read '+f.name+'.');rd.readAsText(f)}
 function queueBackupNow(){F.last=dataStr();queueBackup()}
 // Reminder banner after a race is finished or results are exported, only when there's something to download.

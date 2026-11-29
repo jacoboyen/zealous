@@ -1,0 +1,107 @@
+# Zealous Race Software
+
+A browser-based race manager for cyclocross and gravel events, built for Zealous Racing × Iowa Bike Co.
+It runs entirely in the browser: no server, no accounts, no data sent anywhere. Race data lives in a JSON
+**race file** on your computer.
+
+> Status: prototype, in active use for event planning.
+
+## Features
+
+| Tab | What it does |
+|---|---|
+| **Open/Import** | Open a race file, import a BikeReg registration CSV, or load sample data. Close the event. Restore or clear browser backups. |
+| **Riders** | All entries, with rider details (license, emergency contact) and category changes. Add day-of registrations with a suggested bib. |
+| **Schedule** | Race date per race day. Time slots and which races run in each. |
+| **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. |
+| **Results** | Type the last two digits of a bib at the finish. Record places, DNF, DQ, DNS and DNP. Print results or **export a USA Cycling results CSV**. |
+| **Start sheets** | Call-up order per time slot, **By Category** or **By Points** (all races in the slot combined). Printable. |
+| **Kiosk** | Full-screen results display that rotates through races, with a podium. |
+
+### Event rules built in
+- **Cyclocross:** a rider keeps one bib for every race that day, and no two riders share the last two digits that day (limit of 100 unique riders per day).
+- **Gravel:** each bib number is used once per time slot. When riders share the last two digits, results entry asks which rider.
+- **Call-up order:** riders with CrossResults points (lower is better), then unranked riders by registration time, then day-of riders.
+
+### Results keys
+| Key | Result |
+|---|---|
+| `Enter` | Next finishing place |
+| `=` (or numpad `+`, `D`) | DNF |
+| `-` (or `Q`) | DQ |
+| `S` | DNS |
+| `P` | DNP |
+
+### USA Cycling export
+One row per rider per scheduled race, using the USA Cycling results template columns:
+`Race Date, Race discipline, Race Category, Race Gender, Race Class, Race Age Group, Rider License, Rider First Name, Rider Last Name, Rider Place`.
+Places are numbers for finishers. Status codes: **DNS 9996, DQ 9997, DNP 9998, DNF 9999**; riders with no result export as DNS.
+The export window fills in category, gender, class and age group from each race name and lets you correct them.
+
+## Saving your data
+
+```mermaid
+flowchart LR
+  A[Any change in the app] --> B{Browser}
+  B -->|Chrome / Edge on a computer| C[Saved to your race file<br/>about 0.25 s later]
+  B -->|Safari, Firefox, others| D[Status bar counts changes<br/>you click Download race file]
+  A --> E[Browser backup<br/>latest + snapshot every 5 min]
+```
+
+- **Chrome and Edge (desktop):** every change is written to the race file you chose, automatically. The status bar shows "Saved to … · just now".
+- **Other browsers:** download a copy with **Download race file** (timestamped name, e.g. `Pella-CX-2026_11-21_1432.json`) and open it later with **Open race file…**. The status bar turns amber, then red, as changes wait to be downloaded, and the app reminds you after finishing a race or exporting results.
+- **Browser backups** run in every browser: the latest version of each event plus a snapshot every 5 minutes (last 20 kept). They contain rider contact details, so use **Clear browser backups** when you're done with an event. Clearing browsing data deletes them.
+
+## Running it
+
+There is no build step. Serve the folder with any static web server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Opening `index.html` directly from disk also works, but serving it is recommended: browsers only allow automatic file saving on secure pages (`https://` or `localhost`).
+
+The site is published with GitHub Pages from the repository root; `CNAME` sets the custom domain.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page shell, styles, Content Security Policy |
+| `app.js` | State, views for every tab, event rules, CSV import, the click/change dispatcher |
+| `persist.js` | Race file autosave and manual mode, opening and validating race files, browser backups, status bar |
+| `export.js` | USA Cycling results export, race dates, category guessing |
+| `fonts/` | Self-hosted Barlow font (SIL Open Font License, see `fonts/OFL.txt`) |
+
+## Race file format
+
+```json
+{
+  "app": "zealous-race",
+  "version": 1,
+  "savedAt": "2026-11-21T14:32:00.000Z",
+  "data": {
+    "eid": "…", "type": "Cyclocross",
+    "all": [ { "id": 1, "name": "Alex Moreno", "cat": "Men Cat 4", "bib": 101, "place": 1, "…": "…" } ],
+    "allSlots": [ { "id": 22, "time": "09:00", "day": "", "cats": ["Men Cat 5"] } ],
+    "pool": [100, 101], "inv": "100-150", "dates": { "": "2026-11-21" },
+    "exp": { "disc": "CX", "cats": {} }, "cuBy": { "22": "pts" },
+    "hist": [], "off": [], "seeded": [""], "id": 32, "sec": null
+  }
+}
+```
+
+Files are treated as untrusted when opened: every field is checked and normalised, and files that aren't valid race files are refused.
+
+## Security and privacy
+- Nothing leaves the browser: the Content Security Policy blocks network requests, external scripts and inline script.
+- All text from CSV files and race files is escaped before display.
+- Rider personal data (licenses, emergency contacts) is stored only in your race files and this browser's backups.
+
+## Browser support
+| | Chrome / Edge (desktop) | Safari, Firefox | iPad / phones |
+|---|---|---|---|
+| All features | ✅ | ✅ | Not designed for |
+| Automatic saving to a file | ✅ | Manual download | — |
+| Browser backups | ✅ | ✅ (Safari may delete after ~7 days without a visit) | — |

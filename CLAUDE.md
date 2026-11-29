@@ -9,7 +9,7 @@ domain). Everything must keep working offline and with the page opened over `htt
 
 ## Architecture
 
-Scripts load in this order (`index.html`): `app.js` → `export.js` → `persist.js`. They are classic scripts sharing
+Scripts load in this order (`index.html`): `app.js` → `export.js` → `pwa.js` → `persist.js`. They are classic scripts sharing
 globals; later files extend earlier ones.
 
 - **`app.js`**: the state object `S`, the views (`V[tab]()` return HTML strings), event rules, CSV import, and the
@@ -18,6 +18,9 @@ globals; later files extend earlier ones.
   - `draw()` re-renders everything from `S`. **Every state change ends in `draw()`** (usually via `msg()`).
 - **`export.js`**: USA Cycling results CSV, race dates (`S.dates`), category guessing, the export window (`S.xp`).
   Wraps `draw` to run `xpCheck()` while the export window is open.
+- **`pwa.js`** + **`sw.js`**: installable app and offline support. `sw.js` is network first (3 s timeout), falling back to
+  the cache, and keeps the cache fresh from every successful response. **When you add a file the app loads, add it to
+  `FILES` in `sw.js`** (and bump `VERSION` if you need to force a fresh cache). `manifest.webmanifest` and `icons/` hold the install metadata.
 - **`persist.js`**: race file saving and opening, browser backups (IndexedDB), the status bar (`#sv`), the
   Open/Import cards. `draw()` calls `afterDraw()`, which compares `dataStr()` with the last saved data and saves if it changed.
   - `FS` = File System Access API available (Chrome/Edge desktop): real-time save to a file handle.
@@ -28,7 +31,7 @@ globals; later files extend earlier ones.
 
 ### Security (Content Security Policy in `index.html`)
 - **No inline JavaScript.** No `onclick=`/`onchange=` attributes, no `<script>` blocks, no `eval`/`new Function`,
-  no external scripts, styles or fonts. Network requests are blocked (`connect-src 'none'`).
+  no external scripts, styles or fonts. Network requests are blocked (`connect-src 'none'`); only `worker-src 'self'` and `manifest-src 'self'` are added for the offline worker and manifest.
 - **Interactive elements use the dispatcher:** `data-click="name"`, `data-change`, `data-input` or `data-keydown`, plus
   `data-id` / `data-i` / `data-v` etc. for arguments. Register the handler in `ACT.click` / `ACT.change` / … .
   Other files add theirs with `Object.assign(ACT.click, {...})`.

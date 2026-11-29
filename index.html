@@ -1,8 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zealous Racing · Race manager</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1f5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light;--bg:#fff;--card:#fff;--tx:#10193a;--mu:#5d6679;--bd:#e0e3ea;--ac:#e0202a;--navy:#0f1f5c;--teal:#0b6a9e;--er:#a32d2d;--erb:#fcebeb;--ok:#2f6b1c;--okb:#e8f3de;--wa:#7a4a08;--wab:#fff1c9}
@@ -33,6 +37,7 @@ td input{min-height:28px;padding:3px 8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:start}
 .msg{padding:8px 12px;border-radius:6px;margin-bottom:14px;border:1px solid}.msg.er{background:var(--erb);color:var(--er);border-color:var(--er)}.msg.wa{background:var(--wab);color:var(--wa);border-color:var(--wa)}.sv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 12px;margin-bottom:14px}.sv button{min-height:28px;padding:2px 10px;margin-left:10px}.sv .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}.sv>span:last-child{flex:1;min-width:0}
 .tg{display:inline-flex;align-items:center;gap:6px;margin-left:4px}.tg .tl{border:0;background:none;padding:4px 2px;min-height:0;color:var(--mu);font-weight:500}.tg .tl.on{color:var(--navy);font-weight:700}.sw{position:relative;width:48px;min-height:0;height:26px;padding:0;border-radius:13px;border:0;background:var(--teal)}.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}.sw[aria-checked=true]::after{left:25px}@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+.netb{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:12px;background:var(--wab);color:var(--wa);font:600 12px Barlow,sans-serif;letter-spacing:.3px}#net{text-align:right}
 .msg.ok{background:var(--okb);color:var(--ok);border-color:var(--ok)}
 .pill{display:flex;justify-content:space-between;background:var(--wab);color:var(--wa);border-radius:6px;padding:5px 9px;margin-top:6px}
 .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:1px 8px;border-radius:10px;background:#eef0f5;color:var(--navy)}.tag.d{background:var(--ac);color:#fff}
@@ -53,8 +58,8 @@ footer{background:var(--navy);color:#fff;border-top:5px solid var(--ac);text-ali
 .chip{border-radius:16px;padding:3px 12px;font-weight:600;color:var(--navy)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}.ro{font-size:14px;color:var(--tx);padding:5px 0;border-bottom:1px solid var(--bd)}
 .tm{font-size:13px;min-height:28px;padding:2px 6px;font-weight:400}
 </style></head><body>
-<header class="noprint"><div class="w"><div class="top"><div><div class="logo"><b>ZEALOUS</b>RACING</div><div class="bar"></div></div><div class="co">ZEALOUS × IOWA BIKE CO</div></div><nav id="nav"></nav></div></header>
+<header class="noprint"><div class="w"><div class="top"><div><div class="logo"><b>ZEALOUS</b>RACING</div><div class="bar"></div></div><div class="co"><div id="net" class="noprint"></div>ZEALOUS × IOWA BIKE CO</div></div><nav id="nav"></nav></div></header>
 <main><div id="sv" class="noprint" role="status" aria-live="polite"></div><div id="fb" class="noprint"></div><div id="m"></div><div id="v"></div></main>
 <div id="k" class="kio" hidden></div>
 <footer class="noprint">Zealous Racing × Iowa Bike Co, Pella IA · Race manager UI prototype. Race data saves automatically to the JSON race file you choose in Chrome or Edge on a computer; in other browsers, download copies of the race file.</footer>
-<script src="app.js"></script><script src="export.js"></script><script src="persist.js"></script></body></html>
+<script src="app.js"></script><script src="export.js"></script><script src="pwa.js"></script><script src="persist.js"></script></body></html>

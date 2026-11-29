@@ -8,7 +8,7 @@
 // - Files are untrusted input: they are parsed with JSON.parse and every field is checked and normalised before use.
 'use strict';
 const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker&&window.isSecureContext);
-const KEYS=['eid','type','all','allSlots','off','seeded','id','pool','inv','hist','sec','dates','exp','cu'];
+const KEYS=['eid','type','all','allSlots','off','seeded','id','pool','inv','hist','sec','dates','exp','cuBy'];
 const FILE_TYPES=[{description:'Zealous race file',accept:{'application/json':['.json']}}];
 const SNAP_EVERY=5*60*1000,SNAP_KEEP=20,EVENTS_KEEP=10,SAVE_DELAY=250,BACKUP_DELAY=800;
 // h: file handle being saved to · last: event data last seen (JSON) · state: none|saving|saved|error|perm
@@ -37,7 +37,7 @@ if(ids.some(i=>!Number.isInteger(i)||i<0)||new Set(ids).size!=ids.length||all.so
 const pool=A(d.pool)?[...new Set(d.pool.filter(n=>int(n,0,9999)))].sort((a,b)=>a-b):[];
 return {eid:str(d.eid)||newId(),type:d.type==='Gravel'||d.type==='Cyclocross'?d.type:null,all,allSlots,off:A(d.off)?d.off.map(str):[],seeded:A(d.seeded)?d.seeded.map(str):[],
 id:Math.max(Number.isInteger(d.id)?d.id:1,1+Math.max(0,...ids)),pool:pool.length?pool:null,inv:pool.length?str(d.inv):'',hist:A(d.hist)?d.hist.filter(i=>Number.isInteger(i)):[],sec:int(d.sec,3,3600)?d.sec:undefined,
-cu:d.cu==='pts'?'pts':'cat',
+cuBy:obj(d.cuBy,v=>v==='pts'||v==='cat'?v:undefined),
 dates:obj(d.dates,v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined),
 exp:d.exp&&typeof d.exp=='object'?{disc:d.exp.disc==null?null:lim(d.exp.disc),cats:obj(d.exp.cats,v=>v&&typeof v=='object'?obj(v,x=>x==null?undefined:lim(x),['cat','gender','cls','age']):undefined)}:null}}
 // Plain object from untrusted input: string keys (optionally an allow-list), values mapped by f (undefined drops the key).
@@ -45,7 +45,7 @@ exp:d.exp&&typeof d.exp=='object'?{disc:d.exp.disc==null?null:lim(d.exp.disc),ca
 function obj(o,f,allow){if(!o||typeof o!='object'||Array.isArray(o))return {};return Object.fromEntries(Object.entries(o).filter(([k])=>!allow||allow.includes(k)).map(([k,v])=>[String(k).slice(0,200),f(v)]).filter(([,v])=>v!==undefined))}
 const lim=v=>String(v).slice(0,60);
 function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,te:null,terr:null,xp:false});F.last=dataStr()}
-function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cu:'cat'});S.tab='Open/Import'}
+function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import'}
 
 // ---------- the race file ----------
 function afterDraw(){if(!hasEvent()&&!F.h){paint();return}const d=dataStr();if(d!==F.last){F.last=d;if(!FS){if(!MS.changes)MS.first=Date.now();MS.changes++}if(F.h&&F.state!='perm'){clearTimeout(F.timer);F.timer=setTimeout(()=>{F.timer=0;write()},SAVE_DELAY)}queueBackup()}paint()}

@@ -4,7 +4,7 @@
 const XP_HEAD=['Race Date','Race discipline','Race Category','Race Gender','Race Class','Race Age Group','Rider License','Rider First Name','Rider Last Name','Rider Place'];
 const XP_CODE={DNS:9996,DQ:9997,DNP:9998,DNF:9999};
 const XP_FIELDS=[['cat','Category'],['gender','Gender'],['cls','Class'],['age','Age group']];
-const XP_LISTS={disc:['CX','GRAVEL','RR','CRIT','TT','XC','STXC','XCM','STR','DH','DS','CCR','Circuit Race'],cat:['Cat 1','Cat 1/2','Cat 1/2/3','Cat 2/3','Cat 3','Cat 3/4','Cat 4','Cat 4/5','Cat 5','Open'],gender:['Men','Women','Mixed'],cls:['Master','Junior','Senior','Single Speed','Collegiate','A','B'],age:['U15','U17','U19','35+','40+','45+','50+','55+','60+','65+','35-44','45-54','55-64']};
+const XP_LISTS={disc:['CX','RR','CRIT','TT','XC','STXC','XCM','STR','DH','DS','CCR','Circuit Race'],cat:['Cat 1','Cat 1/2','Cat 1/2/3','Cat 2/3','Cat 3','Cat 3/4','Cat 4','Cat 4/5','Cat 5','Open'],gender:['Men','Women','Mixed'],cls:['Master','Junior','Senior','Single Speed','Collegiate','A','B'],age:['U15','U17','U19','35+','40+','45+','50+','55+','60+','65+','35-44','45-54','55-64']};
 
 // Set a property on an object whose keys come from imported data, without ever touching the prototype.
 const own=(o,k,v)=>Object.defineProperty(o,k,{value:v,enumerable:true,writable:true,configurable:true});
@@ -26,7 +26,7 @@ if(/\bmasters?\b/.test(n))g.cls='Master';else if(/\bjuniors?\b/.test(n))g.cls='J
 const a=n.match(/\b(\d{2})\s*-\s*(\d{2})\b/)||null,p=n.match(/\b(\d{2})\s*\+/),u=n.match(/\bu\s?(\d{2})\b/);
 if(a)g.age=a[1]+'-'+a[2];else if(p)g.age=p[1]+'+';else if(u)g.age='U'+u[1];return g}
 const xpSettings=()=>{if(!S.exp||typeof S.exp!='object')S.exp={disc:null,cats:{}};if(!S.exp.cats||typeof S.exp.cats!='object')S.exp.cats={};return S.exp};
-const xpDisc=()=>S.exp&&S.exp.disc!=null?S.exp.disc:CX()?'CX':'GRAVEL';
+const xpDisc=()=>S.exp&&S.exp.disc!=null?S.exp.disc:'CX';
 function xpGet(c){const e=S.exp&&has(S.exp.cats,c)?S.exp.cats[c]:{},g=guess(c),o={};XP_FIELDS.forEach(([f])=>o[f]=has(e,f)?e[f]:g[f]);return o}
 function xpSet(el){const x=xpSettings(),c=el.dataset.c,f=el.dataset.f;if(!XP_FIELDS.some(([k])=>k==f))return;if(!has(x.cats,c))own(x.cats,c,{});own(x.cats[c],f,el.value.trim());saved()}
 function xpSetDisc(el){xpSettings().disc=el.value.trim();saved();xpCheck()}
@@ -59,7 +59,7 @@ ${races.map(({c,rs})=>{const m=xpGet(c);return `<tr><td>${esc(c)}</td>${XP_FIELD
 function xpProblems(){const races=xpRaces(),p=[],miss=xpMissingDays(races);if(miss.length)p.push('Add the race date'+(miss.length>1?'s':'')+' for '+miss.map(d=>d||'the event').join(', ')+'.');if(!xpDisc())p.push('Enter the race discipline.');return p}
 function xpCheck(){const w=$('#xpwarn'),b=$('#xpgo');if(!w||!b)return;const p=xpProblems();w.innerHTML=p.length?`<div class="msg wa" style="margin:10px 0 0">${esc(p.join(' '))}</div>`:'';b.disabled=p.length>0}
 function xpGo(){const p=xpProblems();if(p.length){xpCheck();return}const races=xpRaces(),csv=xpCsv(races),n=races.reduce((a,r)=>a+r.rs.length,0);
-const base=(typeof F!='undefined'&&F.name?F.name.replace(/\.json$/i,''):(S.type||'race')+'-'+(dateOf(races[0].day)||new Date().toISOString().slice(0,10))).replace(/[\\/:*?"<>|]+/g,'-'),name=base+'-results.csv';
+const base=(typeof F!='undefined'&&F.name?F.name.replace(/\.json$/i,''):'cyclocross-'+(dateOf(races[0].day)||new Date().toISOString().slice(0,10))).replace(/[\\/:*?"<>|]+/g,'-'),name=base+'-results.csv';
 const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 S.xp=false;msg('ok','Exported '+n+' result'+(n==1?'':'s')+' from '+races.length+' race'+(races.length==1?'':'s')+' to '+name+'.')}
 

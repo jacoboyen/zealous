@@ -3,7 +3,7 @@
 Guidance for Claude (and other contributors) working in this repository. See `README.md` for what the app does.
 
 ## The project in one paragraph
-A static, single-page race manager for cyclocross and gravel events. Plain HTML/CSS/JS with **no build step,
+A static, single-page race manager for cyclocross events (gravel support was removed; don't reintroduce event-type branching). Plain HTML/CSS/JS with **no build step,
 no framework, no dependencies, no backend**. Served from the repo root by GitHub Pages (`CNAME` holds the custom
 domain). Everything must keep working offline and with the page opened over `http://localhost` or from disk.
 
@@ -61,6 +61,7 @@ globals; later files extend earlier ones.
 - User-facing text: short, plain, active voice, no jargon ("Download race file", not "Export JSON blob").
 - Colours are CSS variables in `:root` (`--navy`, `--teal`, `--ac`, …). Message styles: `.msg.ok`, `.msg.wa`, `.msg.er`.
 - Elements that shouldn't print get `noprint`.
+- `S.type` is always `'Cyclocross'` for an open event (kept for race file compatibility; `hasEvent()` uses it). Old gravel files are converted in `unpack()`.
 - Rider `place` is a number, `''` (no result) or one of `DNF` `DNP` `DNS` `DQ`. The sort order lives in `rk()` / `ST` in app.js.
 
 ## Testing

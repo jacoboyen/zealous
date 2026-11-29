@@ -52,6 +52,15 @@ flowchart LR
 - **Other browsers:** download a copy with **Download race file** (timestamped name, e.g. `Pella-CX-2026_11-21_1432.json`) and open it later with **Open race file…**. The status bar turns amber, then red, as changes wait to be downloaded, and the app reminds you after finishing a race or exporting results.
 - **Browser backups** run in every browser: the latest version of each event plus a snapshot every 5 minutes (last 20 kept). They contain rider contact details, so use **Clear browser backups** when you're done with an event. Clearing browsing data deletes them.
 
+## Install it and use it offline
+
+The app is an installable web app (PWA):
+- **Install:** in Chrome or Edge, click **Install app** on the Open/Import page (or the install icon in the address bar). In Safari, choose **File › Add to Dock**. It then opens from its own icon, in its own window.
+- **With internet** it always loads the latest version (and refreshes its offline copy). If the network is slow, it switches to the offline copy after about 3 seconds.
+- **Without internet** it loads its offline copy and everything keeps working, including saving to your race file, printing and the results export. An **Offline** badge appears in the header.
+- The offline copy needs one visit with internet first. Opening `index.html` directly from disk doesn't support offline use or installing.
+- Browser backups and remembered settings are kept separately for the website and the installed app, so pick one to use on race day. Your race file works with both.
+
 ## Running it
 
 There is no build step. Serve the folder with any static web server:
@@ -72,6 +81,9 @@ The site is published with GitHub Pages from the repository root; `CNAME` sets t
 | `app.js` | State, views for every tab, event rules, CSV import, the click/change dispatcher |
 | `persist.js` | Race file autosave and manual mode, opening and validating race files, browser backups, status bar |
 | `export.js` | USA Cycling results export, race dates, category guessing |
+| `pwa.js` | Registers the service worker, Install app card, offline badge |
+| `sw.js` | Service worker: network first, offline copy as fallback |
+| `manifest.webmanifest`, `icons/` | App name, colours and icons for installing |
 | `fonts/` | Self-hosted Barlow font (SIL Open Font License, see `fonts/OFL.txt`) |
 
 ## Race file format

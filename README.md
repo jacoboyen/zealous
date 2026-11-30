@@ -19,7 +19,9 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 | **Kiosk** | Full-screen results display that rotates through races, with a podium. |
 
 ### Event rules built in
-- **Bibs:** a rider keeps one bib for every race that day, and no two riders share the last two digits that day (limit of 100 unique riders per day).
+- **Bibs:** a rider keeps one bib for every race that day, and a bib number goes to only one rider a day. The last two digits are unique within each time slot, so results can be entered by the last two digits. There is no limit per day; each time slot has a field limit of 99 riders.
+- **Auto-assign** covers the whole race day, slot by slot in call-up order. If a slot has more than 99 riders or the bib numbers run out, the riders who registered last don't get a bib, and the app names them and says why.
+- **Endings in use** (Bibs tab) shows every bib number for the selected time slot, from your bib list's lowest to highest number (100–199 with no list): in this slot, used in another slot today, last two digits taken in this slot, free, or not in your list.
 - **Results entry:** if two entries still share the last two digits (for example, one rider in two races in the same time slot), the app asks which one finished.
 - **Call-up order:** riders with CrossResults points (lower is better), then unranked riders by registration time, then day-of riders.
 

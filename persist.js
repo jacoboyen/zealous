@@ -47,8 +47,9 @@ exp:d.exp&&typeof d.exp=='object'?{disc:d.exp.disc==null?null:lim(d.exp.disc),ca
 function obj(o,f,allow){if(!o||typeof o!='object'||Array.isArray(o))return {};return Object.fromEntries(Object.entries(o).filter(([k])=>!allow||allow.includes(k)).map(([k,v])=>[String(k).slice(0,200),f(v)]).filter(([,v])=>v!==undefined))}
 const lim=v=>String(v).slice(0,60);
 // Riders who share the last two digits of their bib with another rider on the same day (allowed in gravel, not in cyclocross).
-function endingClashes(){const g={};S.all.forEach(r=>{if(r.bib==null)return;const k=(r.day||'')+'|'+em(r.bib);(g[k]=g[k]||new Set()).add(pd(r))});return Object.values(g).filter(s=>s.size>1).reduce((n,s)=>n+s.size,0)}
-const gravelNote=()=>{if(!fromGravel)return '';const n=endingClashes();return ' This was a gravel event; it now uses cyclocross rules.'+(n?' '+n+' riders share bib endings with another rider on the same day: check the Bibs tab.':'')};
+function endingClashes(){const g={};S.all.forEach(r=>{if(r.bib==null)return;const add=k=>(g[k]=g[k]||new Set()).add(pd(r));add('n|'+(r.day||'')+'|'+r.bib);S.allSlots.filter(s=>s.cats.includes(r.cat)).forEach(s=>add('e|'+s.id+'|'+em(r.bib)))});
+const bad=new Set();Object.values(g).filter(s=>s.size>1).forEach(s=>s.forEach(x=>bad.add(x)));return bad.size}
+const gravelNote=()=>{if(!fromGravel)return '';const n=endingClashes();return ' This was a gravel event; it now uses cyclocross rules.'+(n?' '+n+' riders have bibs that break the cyclocross rules (a number used twice in a day, or the same last two digits in a time slot): check the Bibs tab.':'')};
 function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,te:null,terr:null,xp:false});F.last=dataStr()}
 function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import'}
 

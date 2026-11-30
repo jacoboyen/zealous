@@ -65,6 +65,7 @@ globals; later files extend earlier ones.
 - Colours are CSS variables in `:root` (`--navy`, `--teal`, `--ac`, …). Message styles: `.msg.ok`, `.msg.wa`, `.msg.er`.
 - Elements that shouldn't print get `noprint`.
 - `S.type` is always `'Cyclocross'` for an open event (kept for race file compatibility; `hasEvent()` uses it). Old gravel files are converted in `unpack()`.
+- **Bib rules** live in the helpers at the top of app.js (`FIELD`, `slotOf`, `slotsFor`, `slotEnds`, `clash`): one bib per rider per day, a number used by one rider a day, last two digits unique per time slot, at most `FIELD` (99) riders with bibs per slot, no daily limit. `auto()`, `setBib()`, `sugBib()` and `saveRider()` must all go through them.
 - Rider `place` is a number, `''` (no result) or one of `DNF` `DNP` `DNS` `DQ`. The sort order lives in `rk()` / `ST` in app.js.
 
 ## Testing

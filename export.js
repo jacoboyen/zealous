@@ -62,7 +62,19 @@ const base=(safeName(S.name)||(typeof F!='undefined'&&F.name?F.name.replace(/\.j
 const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 S.xp=false;msg('ok','Exported '+n+' result'+(n==1?'':'s')+' from '+races.length+' race'+(races.length==1?'':'s')+' to '+name+'.')}
 
-Object.assign(ACT.click,{xpOpen,xpGo,xpClose:()=>{S.xp=false;draw()}});
+// ---------- bib labels (Bibs tab) ----------
+// One row per rider per race day with a bib, for the race days in the filter. A rider in several races that day shares one
+// bib, so their categories go in one cell, in schedule order. Sorted by bib number.
+function labelsGo(){const multi=dayList().length>0,base=c=>String(c).split(' · ')[0],so=c=>{const i=S.slots.findIndex(s=>s.cats.includes(c));return i<0?1e9:i},g=new Map();
+S.riders.filter(r=>r.bib!=null).forEach(r=>{const k=pd(r)+'|'+r.bib;if(!g.has(k))g.set(k,{r,cats:[]});g.get(k).cats.push(r.cat)});
+const miss=uniq(S.riders.filter(r=>r.bib==null&&!S.riders.some(x=>pd(x)==pd(r)&&x.bib!=null)));
+if(!g.size)return msg('er','No riders have bibs yet. Assign bibs first.');
+const L=[...g.values()].map(({r,cats})=>{const [first,last]=splitName(r);return {bib:r.bib,first,last,day:r.day||'',cat:[...new Set(cats)].sort((a,b)=>so(a)-so(b)||a.localeCompare(b)).map(base).join(' & ')}}).sort((a,b)=>a.bib-b.bib||a.last.localeCompare(b.last)||a.first.localeCompare(b.first));
+const rows=[['First Name','Last Name','Category','Bib',...(multi?['Race Day']:[])],...L.map(x=>[x.first,x.last,x.cat,x.bib,...(multi?[x.day]:[])])],csv=rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
+const name=(safeName(S.name)||'cyclocross')+'-labels.csv',url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+msg(miss?'wa':'ok','Exported '+L.length+' label'+(L.length==1?'':'s')+' to '+name+'.'+(miss?' '+miss+' rider'+(miss==1?' has':'s have')+' no bib and '+(miss==1?'was':'were')+' left out: assign bibs and export again.':''))}
+
+Object.assign(ACT.click,{labelsGo,xpOpen,xpGo,xpClose:()=>{S.xp=false;draw()}});
 Object.assign(ACT.change,{setDate,xpSet,xpSetDisc});
 // Run the problem check whenever the export window is on screen.
 {const d0=draw;draw=function(){d0();if(S.xp)xpCheck()}}

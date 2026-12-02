@@ -16,7 +16,7 @@ globals; later files extend earlier ones.
   action dispatcher `ACT`.
   - `S.all` holds every rider entry; `S.riders` is a getter filtered by the race-day filter (`S.off`). `cats()` is the riders' categories plus those added on the Schedule tab (`S.xcats`, `{cat,day}`). `S.allSlots` / `S.slots` work the same way.
   - `draw()` re-renders everything from `S`. **Every state change ends in `draw()`** (usually via `msg()`).
-- **`export.js`**: USA Cycling results CSV, race dates (`S.dates`, asked for on the import confirm step and editable in the export window), category guessing, the export window (`S.xp`).
+- **`export.js`**: USA Cycling results CSV, the bib labels CSV (`labelsGo`, Bibs tab), race dates (`S.dates`, asked for on the import confirm step and editable in the export window), category guessing, the export window (`S.xp`).
   Wraps `draw` to run `xpCheck()` while the export window is open.
 - **`pwa.js`** + **`sw.js`**: installable app and offline support. `sw.js` is network first (3 s timeout), falling back to
   the cache, and keeps the cache fresh from every successful response. **When you add a file the app loads, add it to

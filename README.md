@@ -13,7 +13,7 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 | **Open/Import/Setup** | Three sections. **Import registrations:** import a BikeReg registration CSV (you pick the race date for each race day, then name the event) or load sample data. **Race file management:** open, save or download the race file, close the event, restore or clear browser backups. **Race setup:** event name and race-day dates. |
 | **Riders** | All entries, with rider details (license, emergency contact) and category changes. Add day-of registrations with a suggested bib. |
 | **Schedule** | Time slots and which races run in each. Add a race category (e.g. for day-of registrations) in the Unscheduled card. |
-| **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. |
+| **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. **Export for labels** downloads a CSV (first name, last name, category, bib; race day on two-day events) sorted by bib, for printing bib pickup labels. |
 | **Results** | Type the last two digits of a bib at the finish. Record places, DNF, DQ, DNS and DNP. Print results or **export a USA Cycling results CSV**. |
 | **Start sheets** | Call-up order per time slot, **By Category** or **By Points** (all races in the slot combined). Printable. |
 | **Kiosk** | Full-screen results display that rotates through races, with a podium. |

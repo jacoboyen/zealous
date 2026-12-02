@@ -11,11 +11,10 @@ const own=(o,k,v)=>Object.defineProperty(o,k,{value:v,enumerable:true,writable:t
 const has=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
 const saved=()=>{if(typeof afterDraw=='function')afterDraw()};
 
-// ---------- race dates (Schedule tab and export window) ----------
+// ---------- race dates (asked at import; editable in the export window) ----------
 const raceDays=()=>dayList().length?dayList():[''];
 const dateOf=d=>has(S.dates,d||'')?S.dates[d||'']:'';
 const dateInputs=days=>days.map(d=>`<label class="fl" style="margin-top:0">${d?esc(d):'Event date'}<input type="date" value="${esc(dateOf(d))}" data-change="setDate" data-d="${esc(d)}" aria-label="Date for ${d?esc(d):'the event'}"></label>`).join('');
-function datesCard(){if(!S.all.length)return '';return `<div class="card noprint"><h3>Race date${raceDays().length>1?'s':''}</h3><div class="mu">Used for the results export.</div><div class="row" style="align-items:flex-end">${dateInputs(raceDays())}</div></div>`}
 function setDate(el){if(!S.dates||typeof S.dates!='object')S.dates={};const d=el.dataset.d||'';if(el.value)own(S.dates,d,el.value);else delete S.dates[d];saved();xpCheck()}
 
 // ---------- guessing USA Cycling fields from a category name ----------

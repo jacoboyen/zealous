@@ -165,7 +165,7 @@ ${b.length?'<div class="row"><button data-click="clearBackups">Clear browser bac
 const _sample=ACT.click.sample,_imp=ACT.click.imp,_done=ACT.click.done,_xpGo=ACT.click.xpGo;
 Object.assign(ACT.click,{
  sample:()=>{if(F.h&&!confirm('Load the sample data as a new event? '+F.name+' stays saved as it is.'))return;if(!FS&&hasEvent()&&(MS.changes||!MS.at)&&!confirm('Load the sample data as a new event? '+unsavedNote()))return;detach();manualReset();_sample();S.eid=newId();F.last=dataStr();keepStorage();if(FS)saveAs()},
- imp:el=>{if(!hasEvent())manualReset();_imp(el);if(!S.eid&&hasEvent()){S.eid=newId();F.last=dataStr()}if(hasEvent())keepStorage();if(FS&&!F.h&&S.all.length)saveAs()},
+ imp:el=>{if(pendMissing())return _imp(el);if(!hasEvent())manualReset();_imp(el);if(!S.eid&&hasEvent()){S.eid=newId();F.last=dataStr()}if(hasEvent())keepStorage();if(FS&&!F.h&&S.all.length)saveAs()},
  done:()=>{_done();nudge('Results for this race are recorded.')},
  xpGo:()=>{const before=$('#m')&&S.xp;_xpGo();if(before&&!S.xp)nudge('Results exported.')},
  downloadRace,openManual,notNow:()=>{MS.nudge='';paint()},

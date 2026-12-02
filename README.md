@@ -10,9 +10,9 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 
 | Tab | What it does |
 |---|---|
-| **Open/Import** | Open a race file, import a BikeReg registration CSV, or load sample data. Close the event. Restore or clear browser backups. |
+| **Open/Import** | Open a race file, import a BikeReg registration CSV (you pick the race date for each race day), or load sample data. Close the event. Restore or clear browser backups. |
 | **Riders** | All entries, with rider details (license, emergency contact) and category changes. Add day-of registrations with a suggested bib. |
-| **Schedule** | Race date per race day. Time slots and which races run in each. |
+| **Schedule** | Time slots and which races run in each. |
 | **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. |
 | **Results** | Type the last two digits of a bib at the finish. Record places, DNF, DQ, DNS and DNP. Print results or **export a USA Cycling results CSV**. |
 | **Start sheets** | Call-up order per time slot, **By Category** or **By Points** (all races in the slot combined). Printable. |

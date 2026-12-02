@@ -22,7 +22,7 @@ globals; later files extend earlier ones.
   the cache, and keeps the cache fresh from every successful response. **When you add a file the app loads, add it to
   `FILES` in `sw.js`** (and bump `VERSION` if you need to force a fresh cache). `manifest.webmanifest` and `icons/` hold the install metadata.
 - **`persist.js`**: race file saving and opening, browser backups (IndexedDB), the status bar (`#sv`), the
-  Open/Import cards. `draw()` calls `afterDraw()`, which compares `dataStr()` with the last saved data and saves if it changed.
+  Open/Import/Setup cards. `draw()` calls `afterDraw()`, which compares `dataStr()` with the last saved data and saves if it changed.
   - `FS` = File System Access API available (Chrome/Edge desktop): real-time save to a file handle.
   - Otherwise **manual mode** (`MS`): change counter, Download race file, Open via `<input type=file>`, reminders.
   - Loads last and runs the initial `draw()`.
@@ -66,6 +66,7 @@ globals; later files extend earlier ones.
 - Elements that shouldn't print get `noprint`.
 - `S.type` is always `'Cyclocross'` for an open event (kept for race file compatibility; `hasEvent()` uses it). Old gravel files are converted in `unpack()`.
 - **Bib rules** live in the helpers at the top of app.js (`FIELD`, `slotOf`, `slotsFor`, `slotEnds`, `clash`): one bib per rider per day, a number used by one rider a day, last two digits unique per time slot, at most `FIELD` (99) riders with bibs per slot, no daily limit. `auto()`, `setBib()`, `sugBib()` and `saveRider()` must all go through them.
+- **Event name** (`S.name`) is asked for right after a new event is imported (the save picker opens from that click) and edited in Race setup. It names the race file, the downloads and the export, and shows in the page header (`.ph`, printed) and the kiosk header. Use `safeName()` for file names.
 - Rider `place` is a number, `''` (no result) or one of `DNF` `DNP` `DNS` `DQ`. The sort order lives in `rk()` / `ST` in app.js.
 
 ## Testing

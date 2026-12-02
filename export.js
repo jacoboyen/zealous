@@ -11,7 +11,7 @@ const own=(o,k,v)=>Object.defineProperty(o,k,{value:v,enumerable:true,writable:t
 const has=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
 const saved=()=>{if(typeof afterDraw=='function')afterDraw()};
 
-// ---------- race dates (asked at import; editable in the export window) ----------
+// ---------- race dates (asked at import; editable in Race setup and the export window) ----------
 const raceDays=()=>dayList().length?dayList():[''];
 const dateOf=d=>has(S.dates,d||'')?S.dates[d||'']:'';
 const dateInputs=days=>days.map(d=>`<label class="fl" style="margin-top:0">${d?esc(d):'Event date'}<input type="date" value="${esc(dateOf(d))}" data-change="setDate" data-d="${esc(d)}" aria-label="Date for ${d?esc(d):'the event'}"></label>`).join('');
@@ -58,7 +58,7 @@ ${races.map(({c,rs})=>{const m=xpGet(c);return `<tr><td>${esc(c)}</td>${XP_FIELD
 function xpProblems(){const races=xpRaces(),p=[],miss=xpMissingDays(races);if(miss.length)p.push('Add the race date'+(miss.length>1?'s':'')+' for '+miss.map(d=>d||'the event').join(', ')+'.');if(!xpDisc())p.push('Enter the race discipline.');return p}
 function xpCheck(){const w=$('#xpwarn'),b=$('#xpgo');if(!w||!b)return;const p=xpProblems();w.innerHTML=p.length?`<div class="msg wa" style="margin:10px 0 0">${esc(p.join(' '))}</div>`:'';b.disabled=p.length>0}
 function xpGo(){const p=xpProblems();if(p.length){xpCheck();return}const races=xpRaces(),csv=xpCsv(races),n=races.reduce((a,r)=>a+r.rs.length,0);
-const base=(typeof F!='undefined'&&F.name?F.name.replace(/\.json$/i,''):'cyclocross-'+(dateOf(races[0].day)||new Date().toISOString().slice(0,10))).replace(/[\\/:*?"<>|]+/g,'-'),name=base+'-results.csv';
+const base=(safeName(S.name)||(typeof F!='undefined'&&F.name?F.name.replace(/\.json$/i,''):'cyclocross-'+(dateOf(races[0].day)||new Date().toISOString().slice(0,10)))).replace(/[\\/:*?"<>|]+/g,'-'),name=base+'-results.csv';
 const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 S.xp=false;msg('ok','Exported '+n+' result'+(n==1?'':'s')+' from '+races.length+' race'+(races.length==1?'':'s')+' to '+name+'.')}
 

@@ -8,7 +8,7 @@
 // - Files are untrusted input: they are parsed with JSON.parse and every field is checked and normalised before use.
 'use strict';
 const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker&&window.isSecureContext);
-const KEYS=['eid','type','all','allSlots','off','seeded','xcats','id','pool','inv','hist','sec','dates','exp','cuBy'];
+const KEYS=['eid','name','type','all','allSlots','off','seeded','xcats','id','pool','inv','hist','sec','dates','exp','cuBy'];
 const FILE_TYPES=[{description:'Zealous race file',accept:{'application/json':['.json']}}];
 const SNAP_EVERY=5*60*1000,SNAP_KEEP=20,EVENTS_KEEP=10,SAVE_DELAY=250,BACKUP_DELAY=800;
 // h: file handle being saved to · last: event data last seen (JSON) · state: none|saving|saved|error|perm
@@ -20,8 +20,8 @@ const hasEvent=()=>!!(S.type||S.all.length);
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 const dataStr=()=>JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,S[k]===undefined?null:S[k]])));
 const wrap=d=>JSON.stringify({app:'zealous-race',version:1,savedAt:new Date().toISOString(),data:JSON.parse(d)},null,1);
-const evName=()=>F.name?F.name.replace(/\.json$/i,''):'Cyclocross event';
-const suggest=()=>'Cyclocross-race-'+new Date().toISOString().slice(0,10)+'.json';
+const evName=()=>S.name||(F.name?F.name.replace(/\.json$/i,''):'Cyclocross event');
+const suggest=()=>(safeName(S.name)||'Cyclocross-race-'+new Date().toISOString().slice(0,10))+'.json';
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<10?'just now':s<60?s+' s ago':s<3600?Math.round(s/60)+' min ago':new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
 
 // ---------- reading and checking a race file ----------
@@ -37,7 +37,7 @@ const allSlots=d.allSlots.filter(s=>s&&typeof s=='object').map(s=>({id:+s.id,tim
 const ids=[...all.map(r=>r.id),...allSlots.map(s=>s.id)];
 if(ids.some(i=>!Number.isInteger(i)||i<0)||new Set(ids).size!=ids.length||all.some(r=>!r.name))throw new Error('This race file is damaged: some riders or time slots are missing an ID or name.');
 const pool=A(d.pool)?[...new Set(d.pool.filter(n=>int(n,0,9999)))].sort((a,b)=>a-b):[];
-return {eid:str(d.eid)||newId(),type:d.type==='Gravel'||d.type==='Cyclocross'||all.length?'Cyclocross':null,all,allSlots,off:A(d.off)?d.off.map(str):[],seeded:A(d.seeded)?d.seeded.map(str):[],
+return {eid:str(d.eid)||newId(),name:str(d.name).replace(/\s+/g,' ').trim().slice(0,80),type:d.type==='Gravel'||d.type==='Cyclocross'||all.length?'Cyclocross':null,all,allSlots,off:A(d.off)?d.off.map(str):[],seeded:A(d.seeded)?d.seeded.map(str):[],
 xcats:A(d.xcats)?d.xcats.filter(x=>x&&typeof x=='object'&&str(x.cat).trim()).slice(0,500).map(x=>({cat:str(x.cat).slice(0,200),day:str(x.day).slice(0,200)})).filter((x,i,a)=>a.findIndex(y=>y.cat==x.cat)==i):[],
 id:Math.max(Number.isInteger(d.id)?d.id:1,1+Math.max(0,...ids)),pool:pool.length?pool:null,inv:pool.length?str(d.inv):'',hist:A(d.hist)?d.hist.filter(i=>Number.isInteger(i)):[],sec:int(d.sec,3,3600)?d.sec:undefined,
 cuBy:obj(d.cuBy,v=>v==='pts'||v==='cat'?v:undefined),
@@ -51,8 +51,8 @@ const lim=v=>String(v).slice(0,60);
 function endingClashes(){const g={};S.all.forEach(r=>{if(r.bib==null)return;const add=k=>(g[k]=g[k]||new Set()).add(pd(r));add('n|'+(r.day||'')+'|'+r.bib);S.allSlots.filter(s=>s.cats.includes(r.cat)).forEach(s=>add('e|'+s.id+'|'+em(r.bib)))});
 const bad=new Set();Object.values(g).filter(s=>s.size>1).forEach(s=>s.forEach(x=>bad.add(x)));return bad.size}
 const gravelNote=()=>{if(!fromGravel)return '';const n=endingClashes();return ' This was a gravel event; it now uses cyclocross rules.'+(n?' '+n+' riders have bibs that break the cyclocross rules (a number used twice in a day, or the same last two digits in a time slot): check the Bibs tab.':'')};
-function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,te:null,terr:null,xp:false});F.last=dataStr()}
-function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],xcats:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import'}
+function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,nameAsk:null,te:null,terr:null,xp:false});F.last=dataStr()}
+function reset(){apply({eid:null,name:'',type:null,all:[],allSlots:[],off:[],seeded:[],xcats:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import/Setup'}
 
 // ---------- the race file ----------
 function afterDraw(){if(!hasEvent()&&!F.h){paint();return}const d=dataStr();if(d!==F.last){F.last=d;if(!FS){if(!MS.changes)MS.first=Date.now();MS.changes++}if(F.h&&F.state!='perm'){clearTimeout(F.timer);F.timer=setTimeout(()=>{F.timer=0;write()},SAVE_DELAY)}queueBackup()}paint()}
@@ -76,7 +76,7 @@ try{[h]=await showOpenFilePicker({types:FILE_TYPES,multiple:false})}catch(e){if(
 await loadFrom(h,false)}
 async function loadFrom(h,ask){let d;try{if(ask&&!await canWrite(h,true)){paint();return msg('er','The browser didn\'t allow access to '+h.name+'.')}d=unpack(await (await h.getFile()).text())}
 catch(e){paint();return msg('er',(e&&e.name=='NotFoundError'?h.name+' was moved or deleted.':e&&e.message||String(e)))}
-detach();apply(d);S.tab='Open/Import';await attach(h,{writeNow:false});
+detach();apply(d);S.tab='Open/Import/Setup';await attach(h,{writeNow:false});
 if(!await canWrite(h,true))F.state='perm';
 msg('ok','Opened '+h.name+': '+S.all.length+' entries.'+gravelNote()+(F.state=='perm'?' Click "Allow saving" so changes are saved to this file.':' Changes save to this file automatically.'))}
 async function allowSave(){if(!F.h)return;if(await canWrite(F.h,true)){F.state='saved';await write();msg('ok','Saving to '+F.name+' again.')}else msg('er','The browser didn\'t allow saving to '+F.name+'.')}
@@ -89,7 +89,7 @@ async function closeEvent(){if(!confirm('Close this event? '+(F.h?'Everything is
 const manualReset=(name)=>{MS.changes=0;MS.at=0;MS.first=0;MS.name=name||'';MS.restored=false;MS.nudge=''};
 const unsavedNote=()=>(MS.changes?MS.changes+' change'+(MS.changes==1?'':'s')+' haven\'t been downloaded':'This event hasn\'t been downloaded')+'. A browser backup is kept.';
 // Timestamped names (Pella-CX-2026_11-21_1432.json) so the newest copy is obvious. A previous stamp is replaced, not stacked.
-function stampName(){const base=(MS.name||evName()).replace(/\.json$/i,'').replace(/_\d{2}-\d{2}_\d{4}$/,'').replace(/[\\/:*?"<>|]+/g,'-').trim()||'race',d=new Date(),p=n=>String(n).padStart(2,'0');
+function stampName(){const base=(safeName(S.name)||MS.name||evName()).replace(/\.json$/i,'').replace(/_\d{2}-\d{2}_\d{4}$/,'').replace(/[\\/:*?"<>|]+/g,'-').trim()||'race',d=new Date(),p=n=>String(n).padStart(2,'0');
 return base+'_'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'.json'}
 function downloadRace(){if(!hasEvent())return;const name=stampName(),url=URL.createObjectURL(new Blob([wrap(dataStr())],{type:'application/json'})),a=document.createElement('a');
 a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
@@ -100,7 +100,7 @@ function openManual(){const i=$('#ojs');if(i){i.value='';i.click()}}
 function openPicked(el){const f=el.files&&el.files[0];if(!f)return;const rd=new FileReader();
 rd.onload=()=>{let d;try{d=unpack(String(rd.result))}catch(e){return msg('er',e.message)}
 if(hasEvent()&&(MS.changes||!MS.at)&&!confirm('Open '+f.name+'? '+unsavedNote()))return;
-detach();apply(d);S.tab='Open/Import';manualReset(f.name);MS.at=Date.now();keepStorage();queueBackupNow();
+detach();apply(d);S.tab='Open/Import/Setup';manualReset(f.name);MS.at=Date.now();keepStorage();queueBackupNow();
 msg('ok','Opened '+f.name+': '+S.all.length+' entries.'+gravelNote()+' Use "Download race file" to save your changes.')};
 rd.onerror=()=>msg('er','Couldn\'t read '+f.name+'.');rd.readAsText(f)}
 function queueBackupNow(){F.last=dataStr();queueBackup()}
@@ -153,9 +153,9 @@ saveAs(b.name.replace(/[\\/:*?"<>|]/g,'-')+'.json')}
 async function clearBackups(){if(!confirm('Delete all browser backups on this computer? Race files you saved are not affected. While an event is open, new changes are backed up again.'))return;
 try{await tx('backups','readwrite',s=>s.clear());F.snapAt=0;F.backups=[];await refreshBackups();msg('ok','Browser backups deleted.')}catch(e){msg('er','Couldn\'t delete browser backups: '+(e&&e.message||e))}}
 
-// ---------- Open/Import page cards ----------
-function openCard(){if(!FS)return `<div class="card noprint"><h3>Race file</h3><div class="mu">This browser can't save to a file automatically (that needs Chrome or Edge on a computer). Use <b>Download race file</b> to keep a copy whenever you've made changes, and <b>Open race file…</b> to load your latest copy. Browser backups below are kept automatically.</div><div class="row"><button class="p" data-click="openManual">Open race file…</button><input type="file" id="ojs" accept=".json,application/json" data-change="openPicked" hidden>${hasEvent()?'<button data-click="downloadRace">Download race file</button>':''}</div></div>`;
-return `<div class="card noprint"><h3>Open race file</h3><div class="mu">${FS?'A race file is a JSON file on your computer. Every change saves to it automatically.':'Opening and saving race files needs Chrome or Edge on a computer.'}</div>${FS?`<div class="row"><button class="p" data-click="openFile">Open race file…</button>${F.recent&&!F.h?`<button data-click="reopen">Reopen ${esc(F.recent.name)}</button>`:''}${hasEvent()&&!F.h?'<button data-click="saveAs">Save race file…</button>':''}</div>`:''}</div>`}
+// ---------- Open/Import/Setup page cards ----------
+function openCard(){if(!FS)return `<div class="card noprint"><h3>Race file</h3><div class="mu">This browser can't save to a file automatically (that needs Chrome or Edge on a computer). Use <b>Download race file</b> to keep a copy whenever you've made changes, and <b>Open race file…</b> to load your latest copy. Browser backups below are kept automatically.</div><div class="row"><button class="p" data-click="openManual">Open race file…</button><input type="file" id="ojs" accept=".json,application/json" data-change="openPicked" hidden>${hasEvent()?'<button data-click="downloadRace">Download race file</button>':''}${S.type||S.all.length?'<button data-click="closeEvent">Close event</button>':''}</div></div>`;
+return `<div class="card noprint"><h3>Open race file</h3><div class="mu">${FS?'A race file is a JSON file on your computer. Every change saves to it automatically.':'Opening and saving race files needs Chrome or Edge on a computer.'}</div>${FS?`<div class="row"><button class="p" data-click="openFile">Open race file…</button>${F.recent&&!F.h?`<button data-click="reopen">Reopen ${esc(F.recent.name)}</button>`:''}${hasEvent()&&!F.h?'<button data-click="saveAs">Save race file…</button>':''}${S.type||S.all.length?'<button data-click="closeEvent">Close event</button>':''}</div>`:`<div class="row">${S.type||S.all.length?'<button data-click="closeEvent">Close event</button>':''}</div>`}</div>`}
 function backupsCard(){const b=F.backups,label=x=>x.kind=='latest'?'Latest':'Snapshot';
 return `<div class="card noprint" id="bk"><h3>Browser backups</h3><div class="mu">${F.idb?'Copies kept in this browser in case a race file is lost or damaged: the latest version of each event, plus a snapshot every 5 minutes (last '+SNAP_KEEP+' kept). They include rider contact details, so delete them when you\'re done with an event.'+(F.kept?' This browser has agreed to keep them until you delete them.':!FS?' This browser may delete them on its own (Safari after about 7 days without a visit), so keep your downloaded copies.':''):'Browser backups aren\'t available in this browser window.'}</div>
 ${b.length?`<table style="margin-top:8px"><tr><th>Event</th><th>Saved</th><th>Entries</th><th>Kind</th><th></th></tr>${b.map(x=>`<tr><td>${esc(x.name)}${x.type?` <span class="mu">${esc(x.type)}</span>`:''}</td><td>${esc(new Date(x.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td>${x.riders|0}</td><td class="mu">${label(x)}</td><td><button data-click="restore" data-k="${esc(x.key)}">Restore</button></td></tr>`).join('')}</table>`:F.idb?'<div class="mu" style="margin-top:8px">No backups yet.</div>':''}
@@ -166,10 +166,10 @@ ${b.length?'<div class="row"><button data-click="clearBackups">Clear browser bac
 const _sample=ACT.click.sample,_imp=ACT.click.imp,_done=ACT.click.done,_xpGo=ACT.click.xpGo;
 Object.assign(ACT.click,{
  sample:()=>{if(F.h&&!confirm('Load the sample data as a new event? '+F.name+' stays saved as it is.'))return;if(!FS&&hasEvent()&&(MS.changes||!MS.at)&&!confirm('Load the sample data as a new event? '+unsavedNote()))return;detach();manualReset();_sample();S.eid=newId();F.last=dataStr();keepStorage();if(FS)saveAs()},
- imp:el=>{if(pendMissing())return _imp(el);if(!hasEvent())manualReset();_imp(el);if(!S.eid&&hasEvent()){S.eid=newId();F.last=dataStr()}if(hasEvent())keepStorage();if(FS&&!F.h&&S.all.length)saveAs()},
+ imp:el=>{if(pendMissing())return _imp(el);const fresh=!hasEvent(),pn=S.pendName||'';if(fresh)manualReset();_imp(el);if(!S.eid&&hasEvent()){S.eid=newId();F.last=dataStr()}if(hasEvent())keepStorage();if(fresh&&hasEvent()){S.nameAsk=safeName(pn.replace(/\.csv$/i,''))||'Cyclocross race';return draw()}if(FS&&!F.h&&S.all.length)saveAs()},
  done:()=>{_done();nudge('Results for this race are recorded.')},
  xpGo:()=>{const before=$('#m')&&S.xp;_xpGo();if(before&&!S.xp)nudge('Results exported.')},
  downloadRace,openManual,notNow:()=>{MS.nudge='';paint()},
  openFile:()=>FS?openFile():openManual(),reopen,closeEvent,allowSave,clearBackups,saveAs:()=>saveAs(),retrySave:()=>write(),restore:el=>restore(el.dataset.k)});
-(async()=>{draw();if(F.idb){try{const n=await idbGet('kv','recentName');if(n&&FS&&!F.h&&!hasEvent())F.recent={name:String(n)}}catch(e){F.idb=false}await refreshBackups()}if(S.tab=='Open/Import'&&!hasEvent())draw()})();
+(async()=>{draw();if(F.idb){try{const n=await idbGet('kv','recentName');if(n&&FS&&!F.h&&!hasEvent())F.recent={name:String(n)}}catch(e){F.idb=false}await refreshBackups()}if(S.tab=='Open/Import/Setup'&&!hasEvent())draw()})();
 Object.assign(ACT.change,{openPicked});

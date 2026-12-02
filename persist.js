@@ -8,7 +8,7 @@
 // - Files are untrusted input: they are parsed with JSON.parse and every field is checked and normalised before use.
 'use strict';
 const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker&&window.isSecureContext);
-const KEYS=['eid','type','all','allSlots','off','seeded','id','pool','inv','hist','sec','dates','exp','cuBy'];
+const KEYS=['eid','type','all','allSlots','off','seeded','xcats','id','pool','inv','hist','sec','dates','exp','cuBy'];
 const FILE_TYPES=[{description:'Zealous race file',accept:{'application/json':['.json']}}];
 const SNAP_EVERY=5*60*1000,SNAP_KEEP=20,EVENTS_KEEP=10,SAVE_DELAY=250,BACKUP_DELAY=800;
 // h: file handle being saved to · last: event data last seen (JSON) · state: none|saving|saved|error|perm
@@ -38,6 +38,7 @@ const ids=[...all.map(r=>r.id),...allSlots.map(s=>s.id)];
 if(ids.some(i=>!Number.isInteger(i)||i<0)||new Set(ids).size!=ids.length||all.some(r=>!r.name))throw new Error('This race file is damaged: some riders or time slots are missing an ID or name.');
 const pool=A(d.pool)?[...new Set(d.pool.filter(n=>int(n,0,9999)))].sort((a,b)=>a-b):[];
 return {eid:str(d.eid)||newId(),type:d.type==='Gravel'||d.type==='Cyclocross'||all.length?'Cyclocross':null,all,allSlots,off:A(d.off)?d.off.map(str):[],seeded:A(d.seeded)?d.seeded.map(str):[],
+xcats:A(d.xcats)?d.xcats.filter(x=>x&&typeof x=='object'&&str(x.cat).trim()).slice(0,500).map(x=>({cat:str(x.cat).slice(0,200),day:str(x.day).slice(0,200)})).filter((x,i,a)=>a.findIndex(y=>y.cat==x.cat)==i):[],
 id:Math.max(Number.isInteger(d.id)?d.id:1,1+Math.max(0,...ids)),pool:pool.length?pool:null,inv:pool.length?str(d.inv):'',hist:A(d.hist)?d.hist.filter(i=>Number.isInteger(i)):[],sec:int(d.sec,3,3600)?d.sec:undefined,
 cuBy:obj(d.cuBy,v=>v==='pts'||v==='cat'?v:undefined),
 dates:obj(d.dates,v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined),
@@ -51,7 +52,7 @@ function endingClashes(){const g={};S.all.forEach(r=>{if(r.bib==null)return;cons
 const bad=new Set();Object.values(g).filter(s=>s.size>1).forEach(s=>s.forEach(x=>bad.add(x)));return bad.size}
 const gravelNote=()=>{if(!fromGravel)return '';const n=endingClashes();return ' This was a gravel event; it now uses cyclocross rules.'+(n?' '+n+' riders have bibs that break the cyclocross rules (a number used twice in a day, or the same last two digits in a time slot): check the Bibs tab.':'')};
 function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,te:null,terr:null,xp:false});F.last=dataStr()}
-function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import'}
+function reset(){apply({eid:null,type:null,all:[],allSlots:[],off:[],seeded:[],xcats:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import'}
 
 // ---------- the race file ----------
 function afterDraw(){if(!hasEvent()&&!F.h){paint();return}const d=dataStr();if(d!==F.last){F.last=d;if(!FS){if(!MS.changes)MS.first=Date.now();MS.changes++}if(F.h&&F.state!='perm'){clearTimeout(F.timer);F.timer=setTimeout(()=>{F.timer=0;write()},SAVE_DELAY)}queueBackup()}paint()}

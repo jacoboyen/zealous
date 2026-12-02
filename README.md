@@ -10,7 +10,7 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 
 | Tab | What it does |
 |---|---|
-| **Open/Import** | Two sections. **Import registrations:** import a BikeReg registration CSV (you pick the race date for each race day) or load sample data. **Race file management:** open, save or download the race file, close the event, restore or clear browser backups. |
+| **Open/Import/Setup** | Three sections. **Import registrations:** import a BikeReg registration CSV (you pick the race date for each race day, then name the event) or load sample data. **Race file management:** open, save or download the race file, close the event, restore or clear browser backups. **Race setup:** event name and race-day dates. |
 | **Riders** | All entries, with rider details (license, emergency contact) and category changes. Add day-of registrations with a suggested bib. |
 | **Schedule** | Time slots and which races run in each. Add a race category (e.g. for day-of registrations) in the Unscheduled card. |
 | **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. |
@@ -57,7 +57,7 @@ flowchart LR
 ## Install it and use it offline
 
 The app is an installable web app (PWA):
-- **Install:** in Chrome or Edge, click **Install app** on the Open/Import page (or the install icon in the address bar). In Safari, choose **File › Add to Dock**. It then opens from its own icon, in its own window.
+- **Install:** in Chrome or Edge, click **Install app** on the Open/Import/Setup page (or the install icon in the address bar). In Safari, choose **File › Add to Dock**. It then opens from its own icon, in its own window.
 - **With internet** it always loads the latest version (and refreshes its offline copy). If the network is slow, it switches to the offline copy after about 3 seconds.
 - **Without internet** it loads its offline copy and everything keeps working, including saving to your race file, printing and the results export. An **Offline** badge appears in the header.
 - The offline copy needs one visit with internet first. Opening `index.html` directly from disk doesn't support offline use or installing.

@@ -29,10 +29,12 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 | Key | Result |
 |---|---|
 | `Enter` | Next finishing place |
-| `=` (or numpad `+`, `D`) | DNF |
-| `-` (or `Q`) | DQ |
+| `F` | DNF |
+| `Q` | DQ |
 | `S` | DNS |
 | `P` | DNP |
+
+A bib ending that isn't in the selected time slot flashes the screen red for half a second, along with the red message. **Done: mark the rest DNS** marks every rider in the slot without a result as DNS.
 
 ### USA Cycling export
 One row per rider per scheduled race, using the USA Cycling results template columns:

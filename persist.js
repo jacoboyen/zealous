@@ -51,7 +51,7 @@ const lim=v=>String(v).slice(0,60);
 function endingClashes(){const g={};S.all.forEach(r=>{if(r.bib==null)return;const add=k=>(g[k]=g[k]||new Set()).add(pd(r));add('n|'+(r.day||'')+'|'+r.bib);S.allSlots.filter(s=>s.cats.includes(r.cat)).forEach(s=>add('e|'+s.id+'|'+em(r.bib)))});
 const bad=new Set();Object.values(g).filter(s=>s.size>1).forEach(s=>s.forEach(x=>bad.add(x)));return bad.size}
 const gravelNote=()=>{if(!fromGravel)return '';const n=endingClashes();return ' This was a gravel event; it now uses cyclocross rules.'+(n?' '+n+' riders have bibs that break the cyclocross rules (a number used twice in a day, or the same last two digits in a time slot): check the Bibs tab.':'')};
-function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,nameAsk:null,te:null,terr:null,xp:false});F.last=dataStr()}
+function apply(d){Object.assign(S,d);Object.assign(S,{slot:null,cat:null,edit:null,eerr:null,pick:null,pend:null,nameAsk:null,add:false,rq:'',te:null,terr:null,xp:false});F.last=dataStr()}
 function reset(){apply({eid:null,name:'',type:null,all:[],allSlots:[],off:[],seeded:[],xcats:[],id:1,pool:null,inv:'',hist:[],sec:undefined,dates:{},exp:null,cuBy:{}});S.tab='Open/Import/Setup'}
 
 // ---------- the race file ----------

@@ -65,6 +65,7 @@ globals; later files extend earlier ones.
 - User-facing text: short, plain, active voice, no jargon ("Download race file", not "Export JSON blob").
 - Colours are CSS variables in `:root` (`--navy`, `--teal`, `--ac`, …). Message styles: `.msg.ok`, `.msg.wa`, `.msg.er`.
 - Elements that shouldn't print get `noprint`.
+- Printed results and start sheets use `sheet()` (app.js): the race heading is repeated as a `thead` row (`.shd`, print only) so it prints on every page, and tables may split across pages (rows don't). Don't put `break-inside:avoid` on cards: a table taller than a page then leaves page 1 blank. Start sheet tables (`.ss`) get tighter print spacing; keep font sizes unchanged.
 - `S.type` is always `'Cyclocross'` for an open event (kept for race file compatibility; `hasEvent()` uses it). Old gravel files are converted in `unpack()`.
 - **Bib rules** live in the helpers at the top of app.js (`FIELD`, `slotOf`, `slotsFor`, `slotEnds`, `clash`): one bib per rider per day, a number used by one rider a day, last two digits unique per time slot, at most `FIELD` (99) riders with bibs per slot, no daily limit. `auto()`, `setBib()`, `sugBib()` and `saveRider()` must all go through them.
 - **Event name** (`S.name`) is asked for right after a new event is imported (the save picker opens from that click) and edited in Race setup. It names the race file, the downloads and the export, and shows in the page header (`.ph`, printed) and the kiosk header. Use `safeName()` for file names.

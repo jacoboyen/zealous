@@ -14,7 +14,7 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 | **Riders** | All entries, with rider details (emergency contact), category and USAC license changes. Filter the list as you type (name, category, team, license or bib; Esc clears). **Add Rider** opens a dialog for day-of registrations with a license number and a suggested bib. Riders with no license number are on a **one-day license** (every racer needs a license); they are marked "one-day" and export with a blank license. |
 | **Schedule** | Time slots and which races run in each. Add a race category (e.g. for day-of registrations) in the Unscheduled card. |
 | **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. **Export for labels** downloads a CSV (first name, last name, category, bib; race day on two-day events) sorted by bib, for printing bib pickup labels. |
-| **Results** | Type the last two digits of a bib at the finish. Record places, DNF, DQ, DNS and DNP. Print results or **export a USA Cycling results CSV**. |
+| **Results** | Type the last two digits of a bib at the finish. Record places, DNF, DQ, DNS and DNP. Show and print results **By Category** or **By Time Slot** (every race in the slot in the order riders crossed the line, with category places). Print results or **export a USA Cycling results CSV**. |
 | **Start sheets** | Call-up order per time slot, **By Category** or **By Points** (all races in the slot combined). Printable. |
 | **Kiosk** | Full-screen results display that rotates through races, with a podium. |
 

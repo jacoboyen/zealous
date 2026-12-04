@@ -48,7 +48,7 @@ globals; later files extend earlier ones.
    unknown values. Old files without the key must still open.
 3. Reset it in `reset()` (persist.js) and in `sample()` (app.js) if it belongs to an event.
 4. UI-only state (open dialogs, selected slot, messages) stays out of `KEYS`, and `apply()` clears it.
-5. Per-browser conveniences (e.g. the remembered call-up preference) go in `localStorage`, always wrapped in
+5. Per-browser conveniences (e.g. the remembered call-up and results-view preferences) go in `localStorage`, always wrapped in
    `try/catch`, and the app must work when storage is blocked.
 
 ### Saving behaviour

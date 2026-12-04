@@ -16,6 +16,7 @@ It runs entirely in the browser: no server, no accounts, no data sent anywhere. 
 | **Bibs** | Enter the bib numbers you have (e.g. `100, 104, 108, 110-130`), then auto-assign in call-up order or set bibs by hand. **Export for labels** downloads a CSV (first name, last name, category, bib; race day on two-day events) sorted by bib, for printing bib pickup labels. |
 | **Results** | Type the last two digits of a bib at the finish. Record places, DNF, DQ, DNS and DNP. Show and print results **By Category** or **By Time Slot** (every race in the slot in the order riders crossed the line, with category places). Print results or **export a USA Cycling results CSV**. |
 | **Start sheets** | Call-up order per time slot, **By Category** or **By Points** (all races in the slot combined). Printable. |
+| **Help** | Quick start guides with screenshots: **Race day** (open the race file, add riders, print start sheets, enter and print results, fix mistakes, saving) and **Before race day** (import, name and save, schedule, bibs, hand over the race file). Printable. |
 | **Kiosk** | Full-screen results display that rotates through races, with a podium. |
 
 ### Event rules built in

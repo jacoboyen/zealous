@@ -9,7 +9,7 @@ domain). Everything must keep working offline and with the page opened over `htt
 
 ## Architecture
 
-Scripts load in this order (`index.html`): `app.js` → `export.js` → `pwa.js` → `persist.js`. They are classic scripts sharing
+Scripts load in this order (`index.html`): `app.js` → `export.js` → `pwa.js` → `help.js` → `persist.js`. They are classic scripts sharing
 globals; later files extend earlier ones.
 
 - **`app.js`**: the state object `S`, the views (`V[tab]()` return HTML strings), event rules, CSV import, and the
@@ -19,6 +19,7 @@ globals; later files extend earlier ones.
   - Exception: typing in the Riders filter (`S.rq`) re-renders only the list (`#rl`, `riderList()`) so the box keeps focus. The add-rider dialog (`S.add`) shows errors in `#aerr` without a redraw so typed values are kept.
 - **`export.js`**: USA Cycling results CSV, the bib labels CSV (`labelsGo`, Bibs tab), race dates (`S.dates`, asked for on the import confirm step and editable in the export window), category guessing, the export window (`S.xp`).
   Wraps `draw` to run `xpCheck()` while the export window is open.
+- **`help.js`**: the Help tab (quick start guides, `HELP`), screenshots in `help/` (WebP). When the UI changes, update the guide text and retake the affected screenshot.
 - **`pwa.js`** + **`sw.js`**: installable app and offline support. `sw.js` is network first (3 s timeout), falling back to
   the cache, and keeps the cache fresh from every successful response. **When you add a file the app loads, add it to
   `FILES` in `sw.js`** (and bump `VERSION` if you need to force a fresh cache). `manifest.webmanifest` and `icons/` hold the install metadata.

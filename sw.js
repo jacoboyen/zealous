@@ -2,10 +2,11 @@
 // cached copy); if the network fails or takes longer than TIMEOUT, the cached copy is used.
 // When you add a file the app needs, add it to FILES. Bump VERSION to force a fresh cache.
 'use strict';
-const VERSION='1',CACHE='zealous-race-v'+VERSION,TIMEOUT=3000;
-const FILES=['./','index.html','app.js','export.js','pwa.js','persist.js','manifest.webmanifest','fonts/fonts.css',
+const VERSION='2',CACHE='zealous-race-v'+VERSION,TIMEOUT=3000;
+const FILES=['./','index.html','app.js','export.js','pwa.js','persist.js','help.js','manifest.webmanifest','fonts/fonts.css',
 ...[300,400,500,600,700,800].flatMap(w=>['fonts/barlow-'+w+'-latin.woff2','fonts/barlow-'+w+'-latin-ext.woff2']),
-'icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
+'icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png',
+...['open','add','start','results','print','fix','save','import','name','schedule','bibs','handover'].map(n=>'help/'+n+'.webp')];
 
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('zealous-race-')&&k!=CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
